@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <!-- Codificación de caracteres Unicode -->
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- Hace la página responsiva en móviles -->
+    <title>Inventario - Panel</title>
+    <!-- Conecta con el archivo CSS externo -->
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+
+  <body>
+    <main class="container">
+      <!-- Contenedor principal -->
+
+      <h1>Panel de Inventario</h1>
+      <!-- Título principal -->
+
+      <!-- ================= FORMULARIO ================= -->
+      <section id="form-section">
+        <h2 id="form-title">Agregar producto</h2>
+        <form id="producto-form">
+          <!-- Input oculto para almacenar el ID cuando se edite un producto -->
+          <input type="hidden" id="producto-id" />
+
+          <!-- Campo para nombre -->
+          <div>
+            <label for="nombre">Nombre</label>
+            <input id="nombre" name="nombre" type="text" required />
+          </div>
+
+          <!-- Campo para cantidad -->
+          <div>
+            <label for="cantidad">Cantidad</label>
+            <input
+              id="cantidad"
+              name="cantidad"
+              type="number"
+              min="0"
+              required
+            />
+          </div>
+
+          <!-- Botones de acción -->
+          <div class="actions">
+            <button type="submit" id="submit-btn">Agregar</button>
+            <button type="button" id="cancel-btn" style="display: none">
+              Cancelar
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- ================= LISTA DE PRODUCTOS ================= -->
+      <section id="list-section">
+        <h2>Productos</h2>
+
+        <!-- Tabla para mostrar productos -->
+        <table id="productos-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Nombre</th>
+              <th>Cantidad</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- Aquí app.js llenará las filas dinámicamente -->
+          </tbody>
+        </table>
+      </section>
+
+      <!-- Mensajes de éxito/error -->
+      <div id="mensaje" aria-live="polite"></div>
+    </main>
+
+    <!-- Conecta con el archivo JavaScript -->
+    <script src="app.js"></script>
+  </body>
+</html>

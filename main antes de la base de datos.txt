@@ -1,0 +1,122 @@
+from fastapi import FastAPI
+#FastAPI es la clase principal que nos permite crear nuestra API
+#Cada que se "Levanta un servidor" realmente se crea un objeto de esta clase
+from models import Producto, ProductoIn, ProductoUpdate
+#Importamos la clase Producto y ProductoIn del archivo models para que FastAPI pueda usarlas
+#ProductoIn es lo que recibe la API y Producto lo que devuelve la API
+from typing import List
+#Importamos el tipo generico (List) del modulo typing
+#Esto nos permite indicar que el endpoint devolverá una lista de Producto en el response_model. 
+#Esto ayuda a la documentación automática (Swagger) y a la validación/serialización de la respuesta.
+app = FastAPI() #Creamos la instancia principal de la API
+#El nombre app es convencionalmente usado en practicamente todos los frameworks web
+#Cada ruta que se haga mas adelante sera conectada a este objeto
+inventario = []
+#Por ahora no se usara base de datos sino que se guardara dentro del archivo
+#Inventario sera una lista de diccionarios y cada diccionario representara a un producto
+@app.get("/") #Define que cuando alguien entre a la ruta raiz (/) se ejecute la siguiente seccion del codigo
+def inicio(): #Funcion que responde a la ruta anterior
+    return{"mensaje": "API de Inventario funcionando"} 
+    #Devuelve un JSON automaticamente (FastAPI convierte el diccionario a JSON)
+
+#---------------------AGREGAR UN PRODUCTO AL INVENTARIO---------------------
+@app.post("/productos", response_model=Producto)
+#response_model = Producto obliga a FastAPI a validar la salida, mostrar el esquema correcto y garantizar que
+#el cliente reciba id, nombre y cantidad
+def agregar_producto(producto: ProductoIn): #La funcion recibe un objeto ProductoIn ya validado por FastAPI
+    """
+    Crea un producto nuevo.
+    El cliente no envía id; el servidor lo genera automáticamente.
+    """
+    # Generar ID automáticamente:
+    if inventario: #Si el inventario contiene elementos se ejecuta esta seccion
+        nuevo_id = max(p["id"] for p in inventario) + 1
+        #max(p["id"] for p in inventario) se encarga de optener el id mas grande de la lista y aumentarlo en 1
+    else: #Si el inventario esta vacio se ejecuta esta seccion
+        nuevo_id = 1
+    #Esto evita que el cliente envie ids duplicados
+    
+    #Creamos un diccionario del producto usando el modelo completo
+    nuevo_producto = {
+        "id": nuevo_id,
+        "nombre": producto.nombre,
+        "cantidad": producto.cantidad
+    }
+
+    # Guarda el producto en la base de datos temporal
+    inventario.append(nuevo_producto)
+
+    return nuevo_producto #Finalmente FastAPI lo convierte a JSON y lo valida con response_model
+
+#------------LISTAR TODOS LOS PRODUCTOS ACTUALES DEL INVENTARIO--------------------
+@app.get("/productos", response_model=list[Producto]) 
+#Declara un endpoint que responde a solicitudes HTTP GET en la ruta /productos
+#El comando response_model=list[Producto] hace lo siguiente
+#Le dice a FastAPI que la respuesta sera una lista de objetos que cumplen con el esquema de Producto en models.py
+#FastAPI usara este modelo para serializar la salida (Conversión a JSON) filtrar campos no deseados y documentar 
+#correctamente la respuesta en /docs
+def listar_productos(): #Define la funcion que se ejecuta cuando se llama a GET /productos
+    """
+    Devuelve todos los productos en el inventario (lista en memoria).
+    response_model indica a FastAPI que serialice y valide la salida
+    usando el modelo Producto para cada elemento.
+    """
+    return inventario #Devuelve la lista inventario tal como esta
+    #FastAPI toma este objeto Python, lo valida/convierte según response_model y lo serializa a JSON 
+    #para responder al cliente.
+
+#---------OBTENER PRODUCTOS POR ID------------
+@app.get("/productos/{id}") #Funcion que respondera a solicitudes de tipo GET es decir obtencion de datos
+#"productos/{id} es una ruta dinamica, lo que el usuario ponga en id se enviara a la funcion como parametro"
+def obtener_producto(id:int):
+#Funcion que recibe a id como parametro
+#id:int significa que FastAPI validara automaticamente que el valor recibido sea un entero
+    for producto in inventario:
+    #Ciclo for para buscar dentro del inventario un producto cuyo "id" coincida con el id recibido
+    #Dentro del ciclo se crea un objeto que recorrera un objeto de tipo iterable, en este caso la lista de inventario
+    #Cada nuevo ciclo dicho objeto cambia su valor por el siguiente en la lista hasta llegar al final
+        if producto["id"] == id:
+            return {"producto": producto}  # Si lo encuentra, lo devuelve en formato JSON
+
+    # Si termina el ciclo y no encontró nada:
+    return {"error": "Producto no encontrado"}  # Respuesta si no existe ese id
+
+#----------------ACTUALIZAR O REEMPLAZAR PRODUCTO------------------
+@app.put("/productos/{id}") #El metodo PUT se usa para actualizar la informacion de un elemento existente
+#Nuevamente usamos el parametro dinamico de {id}
+def actualizar_producto(id: int, nuevos_datos:ProductoUpdate):
+#FastAPI se asegurara de que id sea un valor entero 
+#Tambien se asegurara de que los nuevos datos respeten el modelo de la clase Producto en el archivo models.py
+    for index, producto in enumerate(inventario):
+    #Usamos enumerate para poder guardar tanto el indice de la lista en donde se encuentra el producto actual
+    #Asi como tambien guardar el propio producto con todas sus claves
+    #Index sirve para guardar el indice del producto que se cambiara
+    #Producto recorre el diccionario para validar que la clave id del producto sea igual al id ingresado
+        if producto["id"] == id:
+            # Si encontramos el producto, reemplazamos sus datos con los nuevos
+            inventario[index]["nombre"] = nuevos_datos.nombre
+            inventario[index]["cantidad"] = nuevos_datos.cantidad
+            #Nuevos_datos es un objeto pydantic n
+            return {"mensaje": "Producto actualizado", "producto": inventario[index]}
+            #FastAPI convierte automaticamente los datos a JSON para mostrarlos en el mensaje de exito
+
+    # Si no se encuentra el producto, devolvemos un mensaje de error
+    return {"error": "Producto no encontrado"}
+
+#-------------------------ELIMINAR UN ELEMENTO DE LA LISTA---------------------
+@app.delete("/productos/{id}")
+#El endpoint responde a metodos de tipo DELETE y usa el valor dinamico {id}
+def eliminar_productos(id:int):
+#FastAPI se asegurara de que el dato ingresado en el valor dinamico sea un entero, si no lo es mostrara error
+    for index, producto in enumerate(inventario):
+        #Usamos enumerate para poder guardar tanto el indice de la lista en donde se encuentra el producto actual
+        #Asi como tambien guardar el propio producto con todas sus claves
+        if producto["id"] == id:
+        #Condicion que se cumplira cuando el valor ingresado de id sea igual al de algun elemento existente
+            eliminado = inventario.pop(index)
+            #El metodo pop elimina un elemento especifico en una lista que se haya indicado antes del metodo
+            #Guardamos el producto eliminado unicamente para mostrarlo en el mensaje de exito
+            return {"mensaje":"Producto eliminado correctamente","producto_eliminado":eliminado}
+            #Se envia un mensaje JSON con el producto que se elimino para que el cliente lo vea
+    #Si el producto no existe en el inventario se muestra lo siguiente
+    return {"error":"Producto no encontrado"}

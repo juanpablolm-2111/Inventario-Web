@@ -1,0 +1,192 @@
+/* ================= GENERAL ================= */
+
+/* Resetea márgenes y paddings de todos los elementos, y asegura que el box-sizing incluya padding y borde */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: Arial, sans-serif; /* Fuente principal para toda la página */
+}
+
+/* Fondo de la página y color de texto predeterminado */
+body {
+  background-color: #f4f4f4; /* Color gris claro para que el contenedor resalte */
+  color: #333; /* Color de texto principal */
+}
+
+/* Contenedor principal que centra todo el contenido y agrega espacio interno */
+.container {
+  max-width: 900px; /* Limita el ancho máximo de la página */
+  margin: 40px auto; /* Centra horizontalmente y separa verticalmente */
+  padding: 20px; /* Espacio interno */
+  background-color: #fff; /* Fondo blanco para resaltar frente al gris */
+  border-radius: 8px; /* Bordes redondeados */
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1); /* Sombra suave para profundidad */
+}
+
+/* ================= TITULOS ================= */
+
+/* Estilos generales para h1 y h2 */
+h1, h2 {
+  margin-bottom: 20px; /* Espacio debajo de los títulos */
+  color: #222; /* Color ligeramente más oscuro que el texto general */
+}
+
+h1 {
+  text-align: center; /* Centra el título principal */
+}
+
+/* ================= FORMULARIO ================= */
+
+/* Layout del formulario: flex vertical y separación entre campos */
+form {
+  display: flex;
+  flex-direction: column; /* Apila los campos uno debajo del otro */
+  gap: 15px; /* Separación vertical entre campos */
+  margin-bottom: 30px; /* Espacio debajo del formulario antes de la tabla */
+}
+
+/* Cada div dentro del formulario (label + input) */
+form div {
+  display: flex;
+  flex-direction: column; /* Label arriba, input abajo */
+}
+
+/* Etiquetas de los inputs */
+form label {
+  margin-bottom: 5px; /* Separación del input */
+  font-weight: bold; /* Resalta el texto del label */
+}
+
+/* Estilos de los inputs */
+form input {
+  padding: 8px 10px; /* Espacio interno para escribir cómodamente */
+  border: 1px solid #ccc; /* Borde gris suave */
+  border-radius: 4px; /* Bordes redondeados */
+}
+
+/* Cuando el input está activo (focus), cambia el borde para indicar al usuario */
+form input:focus {
+  border-color: #007bff; /* Azul para indicar selección */
+  outline: none; /* Elimina borde default del navegador */
+}
+
+/* ================= BOTONES ================= */
+
+/* Contenedor de botones */
+.actions {
+  display: flex; /* Pone los botones en línea */
+  gap: 10px; /* Separación horizontal entre ellos */
+}
+
+/* Estilos generales para todos los botones */
+button {
+  padding: 8px 16px; /* Espacio interno */
+  border: none; /* Sin borde por defecto */
+  background-color: #007bff; /* Azul principal */
+  color: #fff; /* Texto blanco */
+  border-radius: 4px; /* Bordes redondeados */
+  cursor: pointer; /* Cambia el cursor al pasar por encima */
+  transition: background 0.3s; /* Animación suave al cambiar color */
+}
+
+/* Cambio de color al pasar el mouse sobre el botón */
+button:hover {
+  background-color: #0056b3; /* Azul más oscuro */
+}
+
+/* ================= TABLA ================= */
+
+/* Estilos de la tabla */
+table {
+  width: 100%; /* Ocupa todo el ancho del contenedor */
+  border-collapse: collapse; /* Quita doble borde entre celdas */
+}
+
+/* Celdas de encabezado y datos */
+th, td {
+  padding: 10px; /* Espacio interno */
+  text-align: left; /* Alinea el texto a la izquierda */
+  border-bottom: 1px solid #ddd; /* Línea gris debajo de cada fila */
+}
+
+/* Encabezados de la tabla */
+th {
+  background-color: #007bff; /* Fondo azul */
+  color: #fff; /* Texto blanco */
+}
+
+/* Filas alternas con color gris claro para mejorar legibilidad */
+tr:nth-child(even) {
+  background-color: #f9f9f9;
+}
+
+/* ================= BOTONES DENTRO DE TABLA ================= */
+
+/* Botones dentro de la tabla heredan padding y font-size */
+table button {
+  padding: 4px 8px;
+  font-size: 0.9rem;
+  border-radius: 4px;
+  cursor: pointer;
+  border: none;
+}
+
+/* Botón "Editar" */
+table button.editar {
+  background-color: #ffc107; /* Amarillo */
+  color: #fff; /* Texto blanco */
+}
+
+table button.editar:hover {
+  background-color: #e0a800; /* Amarillo más oscuro */
+}
+
+/* Botón "Eliminar" */
+table button.eliminar {
+  background-color: #dc3545; /* Rojo */
+  color: #fff;
+}
+
+table button.eliminar:hover {
+  background-color: #b02a37; /* Rojo más oscuro */
+}
+
+/* ================= MENSAJES ================= */
+
+/* Contenedor para mostrar mensajes de éxito o error */
+#mensaje {
+  margin-top: 20px; /* Separación de la tabla */
+  padding: 10px;
+  border-radius: 4px;
+  display: none; /* Se muestra solo cuando hay un mensaje */
+}
+
+/* Mensaje de éxito */
+#mensaje.exito {
+  background-color: #d4edda;
+  color: #155724;
+}
+
+/* Mensaje de error */
+#mensaje.error {
+  background-color: #f8d7da;
+  color: #721c24;
+}
+
+/* ================= RESPONSIVE ================= */
+
+/* Ajustes para pantallas pequeñas (<600px) */
+@media (max-width: 600px) {
+  .actions {
+    flex-direction: column; /* Botones apilados verticalmente */
+  }
+
+  th, td {
+    font-size: 0.9rem; /* Letras un poco más pequeñas */
+  }
+
+  form input, button {
+    width: 100%; /* Inputs y botones ocupan todo el ancho */
+  }
+}
